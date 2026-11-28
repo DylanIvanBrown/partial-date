@@ -1,7 +1,7 @@
 //! Public extraction API.
 
-use crate::interpreter;
-use crate::models::{Day, Input, Month, PartialDate, Year};
+use crate::interpreter::{self, RawMonth};
+use crate::models::{Day, Extracted, Input, Month, MonthConfig, MonthName, PartialDate, Year};
 use crate::tokeniser;
 use crate::validator;
 
@@ -23,13 +23,7 @@ pub fn extract(input: Input) -> PartialDate {
         day: Day {
             value: validator::apply_default(day_val, config.day.default),
         },
-        month: Month {
-            number: validator::apply_default(month_val.map(|(n, _)| n), config.month.default),
-            name: match month_val {
-                Some((_, Some(name))) => crate::models::Extracted::Found(name),
-                _ => crate::models::Extracted::NotFound,
-            },
-        },
+        month: resolve_month(month_val, &config.month),
         year: Year {
             value: validator::apply_default(year_val, config.year.default),
         },
@@ -38,3 +32,25 @@ pub fn extract(input: Input) -> PartialDate {
 
 /// Public re-export of the tokenise function.
 pub use crate::tokeniser::tokenise;
+
+/// Resolve the month component from its validated raw form and config.
+///
+/// The name mirrors the number: a month read from the utterance yields
+/// [`Extracted::Found`], and a defaulted month yields [`Extracted::Defaulted`]
+/// provided the configured default is a Gregorian month (1–12). A default
+/// outside that range has no name to report, so the name is
+/// [`Extracted::NotFound`] while the number is still `Defaulted`.
+fn resolve_month(raw_month: RawMonth, config: &MonthConfig) -> Month {
+    let number = validator::apply_default(raw_month.map(|(number, _)| number), config.default);
+
+    let name = match (raw_month.and_then(|(_, name)| name), &number) {
+        (Some(name), _) => Extracted::Found(name),
+        (None, Extracted::Defaulted(value)) => match MonthName::try_from(*value) {
+            Ok(name) => Extracted::Defaulted(name),
+            Err(_) => Extracted::NotFound,
+        },
+        (None, Extracted::Found(_)) | (None, Extracted::NotFound) => Extracted::NotFound,
+    };
+
+    Month { number, name }
+}

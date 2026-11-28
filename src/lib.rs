@@ -24,6 +24,8 @@ pub mod levenshtein;
 pub mod models;
 pub mod word_numbers;
 
+pub use models::PartialDate;
+
 // Internal modules
 mod interpreter;
 mod tokeniser;

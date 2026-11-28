@@ -290,6 +290,48 @@ fn month_not_found_returns_defaulted_when_configured() {
     let result = extract(input);
 
     assert_eq!(result.month.number, Extracted::Defaulted(6));
+    assert_eq!(result.month.name, Extracted::Defaulted(MonthName::June));
+}
+
+/// A defaulted month number should carry the matching month name.
+#[rstest]
+#[case(1, MonthName::January)]
+#[case(2, MonthName::February)]
+#[case(6, MonthName::June)]
+#[case(12, MonthName::December)]
+fn month_default_name_matches_default(#[case] default: u8, #[case] expected_name: MonthName) {
+    let config = Config {
+        month: MonthConfig {
+            default: Some(default),
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let input = input_with_config("no month here 42", config);
+    let result = extract(input);
+
+    assert_eq!(result.month.number, Extracted::Defaulted(default));
+    assert_eq!(result.month.name, Extracted::Defaulted(expected_name));
+}
+
+/// A default outside 1–12 has no month name, so only the number is defaulted.
+#[rstest]
+#[case(0)]
+#[case(13)]
+#[case(255)]
+fn month_default_outside_gregorian_range_has_no_name(#[case] default: u8) {
+    let config = Config {
+        month: MonthConfig {
+            default: Some(default),
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+    let input = input_with_config("no month here 42", config);
+    let result = extract(input);
+
+    assert_eq!(result.month.number, Extracted::Defaulted(default));
+    assert!(result.month.name.is_not_found());
 }
 
 /// When month is not found and no default is configured, return NotFound.
@@ -299,6 +341,7 @@ fn month_not_found_returns_not_found_when_no_default() {
     let result = extract(input);
 
     assert!(result.month.number.is_not_found());
+    assert!(result.month.name.is_not_found());
 }
 
 // -------------------------------------------------------------------------

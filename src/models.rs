@@ -62,6 +62,15 @@ pub struct Day {
 #[derive(Debug)]
 pub struct Month {
     pub number: Extracted<u8>,
+    /// The month's name, resolved alongside [`Month::number`].
+    ///
+    /// Months written as words ("June") and months written as numbers ("6")
+    /// both resolve to a [`MonthName`], so this is [`Extracted::Found`]
+    /// whenever the month was read from the utterance. When the month comes
+    /// from the `default` field of [`MonthConfig`] instead, it is
+    /// [`Extracted::Defaulted`] — but only if that default is a Gregorian
+    /// month (1–12); a default outside that range has no name to report, so it
+    /// stays [`Extracted::NotFound`] while `number` is `Defaulted`.
     pub name: Extracted<MonthName>,
 }
 
