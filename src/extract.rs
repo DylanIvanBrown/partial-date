@@ -8,7 +8,9 @@ use crate::validator;
 /// Extract a partial date from the given input.
 ///
 /// Returns a [`PartialDate`] where each component is either
-/// [`Extracted::Found`], [`Extracted::Defaulted`], or [`Extracted::NotFound`]
+/// [`Extracted::Found`](crate::models::Extracted::Found),
+/// [`Extracted::Defaulted`](crate::models::Extracted::Defaulted), or
+/// [`Extracted::NotFound`](crate::models::Extracted::NotFound)
 /// depending on what could be determined from the utterance and config.
 pub fn extract(input: Input) -> PartialDate {
     let config = input.config.unwrap_or_default();
