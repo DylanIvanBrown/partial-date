@@ -78,14 +78,8 @@ impl PreDefinedConfigs {
             // required. Letter-O substitution is disabled since this scenario
             // expects clean numeric input only.
             PreDefinedConfigs::StrictDMY => Config::default()
-                .with_day(
-                    DayConfig::default()
-                        .with_expected(IsExpected::Yes),
-                )
-                .with_month(
-                    MonthConfig::default()
-                        .with_expected(IsExpected::Yes)
-                )
+                .with_day(DayConfig::default().with_expected(IsExpected::Yes))
+                .with_month(MonthConfig::default().with_expected(IsExpected::Yes))
                 .with_year(
                     YearConfig::default()
                         .with_range(1, 3000)

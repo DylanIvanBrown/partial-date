@@ -853,8 +853,39 @@ impl Default for ComponentOrder {
 /// date strings (e.g. `"25122024"`), and [`Config::extra_separators`] to
 /// add custom separator strings (e.g. `"||"`, `" - "`).
 ///
-/// Construct via [`Config::default()`] and override only the fields you need,
-/// or build a fully custom config by setting each field explicitly.
+/// Pass a configuration in [`Input::config`]. The `with_*` methods return an
+/// updated configuration, so calls can be chained. Use [`Config::component_order`]
+/// to interpret positional numbers, and [`DayConfig`], [`MonthConfig`] and
+/// [`YearConfig`] to control individual ranges, expectations and defaults.
+/// A fallback is reported as [`Extracted::Defaulted`], never [`Extracted::Found`].
+///
+/// # Example
+///
+/// Here the input uses month/day/year order and a custom separator. These
+/// settings apply only to this call; other fields retain their defaults.
+///
+/// ```rust
+/// use partial_date::extract::extract;
+/// use partial_date::models::{ComponentOrder, Config, DateComponent, Extracted, Input};
+///
+/// let order = ComponentOrder::new(
+///     DateComponent::Month,
+///     DateComponent::Day,
+///     DateComponent::Year,
+/// )?;
+/// let config = Config::default()
+///     .with_component_order(order)
+///     .with_extra_separators(vec!["||".to_string()]);
+/// let date = extract(Input {
+///     utterance: "03||07||2024".to_string(),
+///     config: Some(config),
+/// });
+///
+/// assert_eq!(date.month.number, Extracted::Found(3));
+/// assert_eq!(date.day.value, Extracted::Found(7));
+/// assert_eq!(date.year.value, Extracted::Found(2024));
+/// # Ok::<(), partial_date::models::ComponentOrderError>(())
+/// ```
 #[derive(Debug, Clone)]
 pub struct Config {
     /// Configuration for day extraction.

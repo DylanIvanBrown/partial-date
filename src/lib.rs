@@ -8,15 +8,39 @@
 //!
 //! ## Quick start
 //!
-//! ```rust
-//! use partial_date::models::{Input, PartialDate};
+//! Pass `None` to use the default configuration. A missing year is not guessed:
 //!
-//! let input = Input {
+//! ```rust
+//! use partial_date::extract::extract;
+//! use partial_date::models::{Extracted, Input};
+//!
+//! let date = extract(Input {
 //!     utterance: "12 June".to_string(),
 //!     config: None,
-//! };
+//! });
 //!
-//! // let result: PartialDate = partial_date::extract::extract(input);
+//! assert_eq!(date.day.value, Extracted::Found(12));
+//! assert_eq!(date.month.number, Extracted::Found(6));
+//! assert_eq!(date.year.value, Extracted::NotFound);
+//! ```
+//!
+//! ## Supply a fallback
+//!
+//! Start with [`Config::default()`](models::Config), then override just the
+//! year. [`Extracted::Defaulted`](models::Extracted::Defaulted) keeps a
+//! fallback distinguishable from a year found in the text.
+//!
+//! ```rust
+//! use partial_date::extract::extract;
+//! use partial_date::models::{Config, Extracted, Input, YearConfig};
+//!
+//! let config = Config::default().with_year(YearConfig::default().with_default(2025));
+//! let date = extract(Input {
+//!     utterance: "12 June".to_string(),
+//!     config: Some(config),
+//! });
+//!
+//! assert_eq!(date.year.value, Extracted::Defaulted(2025));
 //! ```
 
 pub mod extract;
